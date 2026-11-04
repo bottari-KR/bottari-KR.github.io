@@ -3,7 +3,7 @@ title: "Matter over Thread + 온디바이스 Gemma로 만든 유축 모유 팩 �
 description: "부품은 본선 전날에야 왔고 온도 센서는 발표 직전에 살아났는데, 기대도 안 했던 첫 수상을 했다."
 pubDate: 2026-10-26
 categories: ["Retrospect"]
-tags: ["hackathon", "matter", "thread", "nordic", "on-device-ai"]
+tags: ["hackathon", "후기", "matter", "thread", "nordic", "on-device-ai"]
 cover: "/images/matter-ax-sprint-2026/cover.webp"
 draft: false
 ---

@@ -3,7 +3,7 @@ title: "포장 사진을 읽는 AI로 만든 급식 영양사 도우미 — 2026
 description: "무박 2일은 처음이라 솔직히 정말 너무 힘들었는데, 20팀 중에 대상을 받았다."
 pubDate: 2026-11-02
 categories: ["Retrospect"]
-tags: ["hackathon", "foodtech", "vision-ai", "nextjs", "planning"]
+tags: ["hackathon", "후기", "foodtech", "vision-ai", "nextjs", "planning"]
 cover: "/images/kfood-hackathon-2026/cover.webp"
 draft: false
 ---
