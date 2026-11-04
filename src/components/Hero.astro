@@ -2,7 +2,9 @@
 // 홈 히어로 — 2026-08-28 사용자 지정 레퍼런스(Behance 122104365 "2022 portfolio" 첫 장)의 구성을 CSS 로 재현한다.
 // 밝은 회색 그레인 배경 · 큰 산호색 그러데이션 원 · 원 둘레를 도는 작은 곡선 문구 · 좌하단 대형 헤드라인(두 줄).
 // 이미지를 복사하지 않는다 — 원은 radial-gradient, 그레인은 인라인 SVG feTurbulence, 곡선 문구는 SVG textPath.
-// 움직임 없음(장식 애니메이션은 두 번 기각됐다).
+// 움직임은 곡선 문구의 타자 모션 하나(2026-11-04 사용자 지정 — ruby-kim.github.io 부제의 typed.js 설정을 그대로: startDelay 300 ·
+// typeSpeed 100 · backSpeed 50 · backDelay 700 · loop · 커서 「|」 0.7초 깜빡임). 라이브러리 없이 아래 <script> 가 같은 타이밍을 흉내 낸다.
+// 그 밖의 장식 애니메이션은 두 번 기각됐다 — 더 보태지 않는다.
 import { SITE } from '../site';
 
 interface Props {
@@ -32,8 +34,8 @@ const lines = title.split(' ');
   </picture>
   <svg class="arc" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
     <path id="hero-arc" d="M 50 4 A 46 46 0 1 1 49.99 4" fill="none"></path>
-    <text>
-      <textPath href="#hero-arc" startOffset="1%">{arc}</textPath>
+    <text style="white-space: pre">
+      <textPath href="#hero-arc" startOffset="1%"><tspan class="typed">{arc}</tspan><tspan class="cursor">|</tspan></textPath>
     </text>
   </svg>
   <div class="content">
@@ -101,6 +103,23 @@ const lines = title.split(' ');
     letter-spacing: 0.3px;
     /* 대소문자는 원문 그대로(사용자: "내가 보낸 이대로") */
   }
+  /* 타자 커서 — typed.js 기본과 같이 「|」, 쉬는 동안만 0.7초 주기로 깜빡인다(치는 동안은 켜진 채) */
+  .cursor {
+    fill-opacity: 1;
+  }
+  .cursor.blink {
+    animation: hero-cursor-blink 0.7s infinite;
+  }
+  @keyframes hero-cursor-blink {
+    50% {
+      fill-opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      display: none;
+    }
+  }
 
   .content {
     position: absolute;
@@ -155,3 +174,50 @@ const lines = title.split(' ');
     }
   }
 </style>
+
+<script>
+  // 곡선 문구 타자 모션 — typed.js 2.0.11 의 동작(humanize 지연 · 다 치면 깜빡이며 backDelay 대기 · 지우고 다시)을 그대로 옮겼다.
+  // 서버가 전체 문구를 렌더해 두므로 JS 가 없거나 움직임 줄이기 설정이면 글자가 그대로 보인다.
+  const typed = document.querySelector<SVGTSpanElement>('.hero .arc .typed');
+  const cursor = document.querySelector<SVGTSpanElement>('.hero .arc .cursor');
+  if (typed && cursor && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const full = typed.textContent ?? '';
+    const START_DELAY = 300;
+    const TYPE_SPEED = 100;
+    const BACK_SPEED = 50;
+    const BACK_DELAY = 700;
+    // typed.js humanizer: speed 에 0~speed/2 의 난수를 더한다
+    const humanize = (speed: number) => Math.round((Math.random() * speed) / 2) + speed;
+    const blink = (on: boolean) => cursor.classList.toggle('blink', on);
+    let pos = 0;
+
+    const typewrite = () => {
+      window.setTimeout(() => {
+        blink(false);
+        if (pos < full.length) {
+          pos += 1;
+          typed.textContent = full.slice(0, pos);
+          typewrite();
+        } else {
+          blink(true);
+          window.setTimeout(backspace, BACK_DELAY);
+        }
+      }, humanize(TYPE_SPEED));
+    };
+    const backspace = () => {
+      window.setTimeout(() => {
+        blink(false);
+        if (pos > 0) {
+          pos -= 1;
+          typed.textContent = full.slice(0, pos);
+          backspace();
+        } else {
+          typewrite();
+        }
+      }, humanize(BACK_SPEED));
+    };
+
+    typed.textContent = '';
+    window.setTimeout(typewrite, START_DELAY);
+  }
+</script>
