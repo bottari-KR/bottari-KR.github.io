@@ -88,7 +88,7 @@ const mmdd = (d: Date) => d.toISOString().slice(5, 10).replace('-', '.');
   }
   .years {
     position: sticky;
-    top: 1.5rem;
+    top: calc(var(--header-h) + 1.5rem);
   }
   .years ul {
     list-style: none;

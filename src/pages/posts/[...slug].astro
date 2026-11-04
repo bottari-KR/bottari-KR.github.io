@@ -264,7 +264,7 @@ const minutes = readingMinutes(post, chars);
   /* 우측 목차 — 스크롤해도 따라오는 카드 */
   .toc {
     position: sticky;
-    top: 2rem;
+    top: calc(var(--header-h) + 1rem);
     padding-block-start: 1rem;
   }
   .toc-card {
