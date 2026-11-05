@@ -4,7 +4,7 @@ import { SITE, NAV } from '../site';
 import { CONTACT } from '../data/contact';
 import NavIcon from '../components/NavIcon.astro';
 import Search from '../components/Search.astro';
-import SantaCorner from '../components/SantaCorner.astro';
+import BrandCorner from '../components/BrandCorner.astro';
 
 interface Props {
   title?: string;
@@ -74,7 +74,7 @@ function isCurrent(href: string) {
     <a class="skip" href="#main">본문으로 건너뛰기</a>
     <header class:list={['site-header', 'wrap', { overlay: hero }]}>
       <a class="brand" href="/" aria-label={`${SITE.brand} 홈`}>
-        <img class="brand-mark" src={SITE.brandMark} alt="" width="128" height="128" decoding="async" />
+        <img class="brand-mark" src={SITE.brandMark} alt="" width="179" height="128" decoding="async" />
         {SITE.brand}
       </a>
       <nav aria-label="주 메뉴">
@@ -88,7 +88,7 @@ function isCurrent(href: string) {
               </li>
             ))
           }
-          <!-- 2026-11-05 사용자 지시: 깃허브 메뉴를 빼고 ruby-kim 처럼 맨 끝에 돋보기(검색) 하나. 깃허브 링크는 우측 상단 산타 코너(SantaCorner)와 푸터 -->
+          <!-- 2026-11-05 사용자 지시: 깃허브 메뉴를 빼고 ruby-kim 처럼 맨 끝에 돋보기(검색) 하나. 깃허브 링크는 우측 상단 브랜드 그림 코너(BrandCorner)와 푸터 -->
           <li class="search">
             <button type="button" class="search-open" aria-label="검색" title="검색"><NavIcon name="search" /></button>
           </li>
@@ -96,7 +96,7 @@ function isCurrent(href: string) {
       </nav>
     </header>
     <Search />
-    <SantaCorner />
+    <BrandCorner />
 
     <main id="main" class:list={[{ wrap: !hero }]}>
       <slot />
@@ -182,7 +182,7 @@ function isCurrent(href: string) {
         const syncHeader = () => {
           const on = scrollY > 8;
           header.classList.toggle('scrolled', on);
-          document.documentElement.classList.toggle('scrolled', on); // 산타 코너(SantaCorner)가 같은 신호로 나타난다
+          document.documentElement.classList.toggle('scrolled', on); // 우측 상단 코너(BrandCorner)가 같은 신호로 나타난다
         };
         addEventListener('scroll', syncHeader, { passive: true });
         syncHeader();
@@ -251,7 +251,7 @@ function isCurrent(href: string) {
        글 페이지만 .wrap 폭(60rem)이라 헤더가 안쪽으로 밀렸다(2026-09-02 사용자 지적, 레퍼런스는 전 페이지 동일) */
     max-width: none;
     padding-inline: var(--hero-inset);
-    /* 우측 상단 산타 코너(6rem 삼각형)가 메뉴 끝 검색 버튼을 덮지 않게 오른쪽만 더 비운다(1024·1280 에서 겹쳤다 — 11-05 실측) */
+    /* 우측 상단 브랜드 그림 코너(6rem 삼각형)가 메뉴 끝 검색 버튼을 덮지 않게 오른쪽만 더 비운다(1024·1280 에서 겹쳤다 — 11-05 실측) */
     padding-right: max(var(--hero-inset), 6.75rem);
   }
 
