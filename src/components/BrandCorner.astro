@@ -7,10 +7,11 @@
 // 푸터 글자색(바탕과 구분). 좁은 화면(≤40rem)은 루비처럼 숨긴다. 그림은 빗변에 발이 닿게 45° 돌려 놓고 삼각형 밖은 clipPath 로 자른다.
 import { SITE } from '../site';
 
-// 그림을 빗변(viewBox 250 의 대각선)에 발이 닿게 놓는 자리 계산 — 그림 가로세로비만 바꾸면 된다.
-// 중심 = 빗변 가운데(125,125) 에서 모서리 쪽 수직 방향으로 (반높이 + 6) 만큼. 폭 140 이면 네 꼭짓점이 전부 삼각형 안(실측).
-const MARK_W = 140;
-const MARK_RATIO = 128 / 179; // public/media/brand-mangtae-*.webp(망태할아버지 B) 의 세로/가로
+// 그림을 빗변(viewBox 250 의 대각선)에 발이 닿게 놓는 자리 계산 — 그림 가로세로비(MARK_RATIO)만 바꾸면 된다.
+// 중심 = 빗변 가운데(125,125) 에서 모서리 쪽 수직 방향으로 (반높이 + 6) 만큼. 45° 돌린 그림의 위쪽 두 꼭짓점이 viewBox 위·오른쪽
+// 변에 딱 닿는 폭이 (125·√2 − 6) / (비율 + 0.5) — 그보다 크면 그림 머리가 잘린다(B 140 · A 125).
+const MARK_RATIO = 128 / 149; // public/media/brand-mangtae-*.webp(망태할아버지 A) 의 세로/가로
+const MARK_W = Math.floor((125 * Math.SQRT2 - 6) / (MARK_RATIO + 0.5));
 const MARK_H = Math.round(MARK_W * MARK_RATIO * 10) / 10;
 const d = (MARK_H / 2 + 6) / Math.SQRT2;
 const cx = Math.round((125 + d) * 10) / 10;
