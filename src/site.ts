@@ -5,10 +5,8 @@ export const SITE = {
   brand: '보따리',
   /** 홈 버튼 앞 그림 — 망태할아버지가 망태기를 끌고 가는 사진풍 그림(2026-11-05, 산타에서 교체 — 사용자가 지인 피드백 "산타보다
    *  망태할아버지" 를 받아 후보 셋 중 A 선택 — 처음 B 로 했다가 같은 날 A 로). 원본 ~/Downloads/mangtae/mangtae-A.png(agy 생성), 배경 제거·축소는
-   *  scripts/prepare-brand-mark.sh(ImageMagick). 우측 상단 코너(BrandCorner)도 같은 그림. 내용이 바뀌면 파일명(해시)도 바뀐다 */
+   *  scripts/prepare-brand-mark.sh(ImageMagick). 우측 상단 깃허브 코너는 이 그림이 아니라 루비와 같은 문어(GithubCorner). 내용이 바뀌면 파일명(해시)도 바뀐다 */
   brandMark: '/media/brand-mangtae-f81e74d8.webp',
-  /** 우측 상단 코너에서 고개를 내미는 같은 할아버지의 머리(브랜드 그림 A 에서 머리만 잘라 아래를 투명 페이드) — 2026-11-05 사용자 "빼꼼하면서 고개 내미는 걸로" */
-  brandPeek: '/media/brand-peek-c46c8e29.webp',
   /** 링크 공유 미리보기(og:image) 기본 카드 1200×630 — 홈 히어로(그레인 종이·산호 원·heroArc 곡선·tagline 헤드라인)를 그대로 찍은
    *  JPEG(2026-10-07 사용자: "JUN BUNDLE 하고 배경"). 내용이 바뀌면 파일명(sha1 8자)도 바꾼다(캐시). 글은 front matter cover 가 있으면
    *  그것을 우선한다(Layout.astro). 원본·재생성 절차는 scripts/og-card.html 머리 주석 */

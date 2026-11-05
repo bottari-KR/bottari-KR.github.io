@@ -1,0 +1,142 @@
+---
+// 우측 상단 깃허브 코너 — ruby-kim.github.io 의 github-corner 그대로(2026-11-05 사용자 "어차피 깃허브 가는 곳이니 루비님처럼 고양이 모양,
+// 마우스 올리면 인사하는 모션"). 루비 실측(홈 HTML 인라인 style): svg 64px × scale(1.1) ≈ 70px, 삼각형 흰색 + 문어(octocat) nav 남색 #1a2535,
+// 맨 위(nav-transparent)에선 display:none → 스크롤하면 보임, hover 에 .octo-arm 이 0.56s ease-in-out 로 흔들림(0/100% 0° · 20/60% −25° ·
+// 40/80% 10°, transform-origin 130px 106px), Materialize 툴팁 "Github" 왼쪽(#323232 · 흰 16px · 10px 8px), ≤992px 숨김. 경로 데이터는
+// Tim Holman 의 github-corners(MIT) — 루비도 그대로 쓴다. 여기서 다른 것: 삼각형 색은 이 사이트 헤더(연한 바탕)에서 보이게 푸터 남색
+// (currentColor, 다크는 푸터 글자색) + 문어는 페이지 바탕색, 나타날 때 모서리에서 0.4s 슥 펼쳐짐(루비는 즉시), 좁은 화면(≤40rem) 숨김.
+// 산타(11-05 오전) → 망태할아버지 전신(끌고 걷기) → 머리 빼꼼 두 안은 전부 기각돼 이 문어로 확정.
+import { SITE } from '../site';
+---
+
+<a class="github-corner" href={SITE.github} rel="me" aria-label="Github" data-tooltip="Github">
+  <svg viewBox="0 0 250 250" aria-hidden="true" focusable="false">
+    <path class="corner-bg" d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path>
+    <path
+      class="octo-arm"
+      d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2"
+    ></path>
+    <path
+      class="octo-body"
+      d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z"
+    ></path>
+  </svg>
+</a>
+
+<style>
+  .github-corner {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 9; /* 고정 헤더(8) 위 */
+    width: 4.375rem; /* 루비 64px × 1.1 = 70px */
+    height: 4.375rem;
+    color: var(--footer-bg);
+    /* 네모 상자의 빈 아래왼쪽 반이 헤더 검색 버튼을 가렸다(11-05 실측) — 삼각형만 눌리게 */
+    pointer-events: none;
+    /* 맨 위에선 모서리 밖으로 접혀 있다 — 스크롤하면 펼쳐진다 */
+    transform: translate(45%, -45%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.3s,
+      visibility 0s linear 0.4s;
+  }
+  :global(html.scrolled) .github-corner {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.25s,
+      visibility 0s;
+  }
+  .github-corner:hover,
+  .github-corner:focus-visible {
+    text-decoration: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    .github-corner {
+      color: var(--footer-fg);
+    }
+  }
+  .github-corner svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .corner-bg {
+    fill: currentColor;
+    pointer-events: auto;
+  }
+  .octo-arm,
+  .octo-body {
+    fill: var(--bg);
+    pointer-events: none;
+  }
+  .octo-arm {
+    transform-origin: 130px 106px;
+  }
+  /* 루비: hover 에 팔 흔들기 */
+  .github-corner:hover .octo-arm,
+  .github-corner:focus-visible .octo-arm {
+    animation: octocat-wave 0.56s ease-in-out;
+  }
+  @keyframes octocat-wave {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    20%,
+    60% {
+      transform: rotate(-25deg);
+    }
+    40%,
+    80% {
+      transform: rotate(10deg);
+    }
+  }
+  /* "Github" 말풍선 — 루비는 왼쪽(Materialize data-position="left")이지만 여기는 코너가 메뉴 끝 검색 버튼 바로 옆이라 왼쪽에 두면
+     「문의」 글자를 덮는다(11-05 실측) → 삼각형 아래 */
+  .github-corner::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: calc(100% - 0.5rem);
+    right: 0.5rem;
+    padding: 0.625rem 0.5rem;
+    font-size: 1rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: #ffffff;
+    background: #323232;
+    border-radius: 2px;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity var(--ease),
+      transform var(--ease);
+    pointer-events: none;
+  }
+  .github-corner:hover::after,
+  .github-corner:focus-visible::after {
+    opacity: 1;
+    transform: none;
+  }
+  @media (max-width: 40rem) {
+    .github-corner {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .github-corner,
+    .github-corner::after {
+      transition: none;
+    }
+    .github-corner:hover .octo-arm,
+    .github-corner:focus-visible .octo-arm {
+      animation: none;
+    }
+  }
+</style>
