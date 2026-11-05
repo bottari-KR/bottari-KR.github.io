@@ -3,6 +3,8 @@ import '../styles/global.css';
 import { SITE, NAV } from '../site';
 import { CONTACT } from '../data/contact';
 import NavIcon from '../components/NavIcon.astro';
+import Search from '../components/Search.astro';
+import SantaCorner from '../components/SantaCorner.astro';
 
 interface Props {
   title?: string;
@@ -86,14 +88,15 @@ function isCurrent(href: string) {
               </li>
             ))
           }
-          <li class="ext">
-            <a href={SITE.github} rel="me">
-              <NavIcon name="github" />깃허브<span aria-hidden="true">↗</span>
-            </a>
+          <!-- 2026-11-05 사용자 지시: 깃허브 메뉴를 빼고 ruby-kim 처럼 맨 끝에 돋보기(검색) 하나. 깃허브 링크는 우측 상단 산타 코너(SantaCorner)와 푸터 -->
+          <li class="search">
+            <button type="button" class="search-open" aria-label="검색" title="검색"><NavIcon name="search" /></button>
           </li>
         </ul>
       </nav>
     </header>
+    <Search />
+    <SantaCorner />
 
     <main id="main" class:list={[{ wrap: !hero }]}>
       <slot />
@@ -176,7 +179,11 @@ function isCurrent(href: string) {
       // 헤더 띠 — 8px 넘게 내려가면 .scrolled(불투명 + 그림자)
       const header = document.querySelector<HTMLElement>('.site-header');
       if (header) {
-        const syncHeader = () => header.classList.toggle('scrolled', scrollY > 8);
+        const syncHeader = () => {
+          const on = scrollY > 8;
+          header.classList.toggle('scrolled', on);
+          document.documentElement.classList.toggle('scrolled', on); // 산타 코너(SantaCorner)가 같은 신호로 나타난다
+        };
         addEventListener('scroll', syncHeader, { passive: true });
         syncHeader();
       }
@@ -244,6 +251,8 @@ function isCurrent(href: string) {
        글 페이지만 .wrap 폭(60rem)이라 헤더가 안쪽으로 밀렸다(2026-09-02 사용자 지적, 레퍼런스는 전 페이지 동일) */
     max-width: none;
     padding-inline: var(--hero-inset);
+    /* 우측 상단 산타 코너(6rem 삼각형)가 메뉴 끝 검색 버튼을 덮지 않게 오른쪽만 더 비운다(1024·1280 에서 겹쳤다 — 11-05 실측) */
+    padding-right: max(var(--hero-inset), 6.75rem);
   }
 
   .brand {
@@ -285,9 +294,24 @@ function isCurrent(href: string) {
     text-decoration-color: var(--accent);
     text-decoration-thickness: 1.5px;
   }
-  .ext a span {
-    font-size: 0.75em;
-    margin-left: 0.15em;
+  /* 검색 버튼 — 메뉴 글자색의 돋보기 하나(ruby-kim 과 같이 아이콘만) */
+  .search-open {
+    all: unset;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.2rem;
+    line-height: 1;
+    color: inherit;
+    border-radius: 2px;
+  }
+  .search-open:hover {
+    color: var(--accent);
+  }
+  .search-open :global(.nav-icon) {
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: 0;
   }
 
   /* 좁은 화면 — 브랜드 한 줄, 메뉴는 그 아래 줄에서 감싼다 */
@@ -316,6 +340,7 @@ function isCurrent(href: string) {
     color: var(--hero-fg);
     max-width: none;
     padding-inline: var(--hero-inset);
+    padding-right: max(var(--hero-inset), 6.75rem);
   }
   .site-header.overlay.scrolled {
     background: color-mix(in srgb, var(--hero-fg) 6%, var(--hero-bg));
@@ -338,7 +363,8 @@ function isCurrent(href: string) {
   .site-header.overlay .brand:hover {
     color: var(--hero-fg);
   }
-  .site-header.overlay nav a:hover {
+  .site-header.overlay nav a:hover,
+  .site-header.overlay .search-open:hover {
     color: var(--hero-fg);
     text-decoration-color: var(--hero-blob);
   }

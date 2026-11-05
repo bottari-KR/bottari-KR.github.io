@@ -1,0 +1,155 @@
+---
+// 우측 상단 깃허브 코너 — ruby-kim.github.io 의 github-corner(2026-11-05 실측: 70×70, 흰 삼각형 + nav 색 문어(octocat),
+// 맨 위에선 숨고 스크롤하면 나타남, hover 하면 팔이 흔들리고 왼쪽에 "Github" 말풍선(#323232 · 흰 16px · 10px 8px))을
+// 산타(브랜드 그림 SITE.brandMark)로. 사용자 지정(11-05): 고양이 대신 산타 · "슥 열면서 나오는 모션" — 스크롤하면
+// 삼각형이 모서리에서 펼쳐지고 산타가 비탈(빗변)을 따라 걸어 나온다. hover 하면 보따리를 끄는 듯 까딱인다(루비의 팔 흔들기).
+// 삼각형 색은 라이트에선 푸터 남색, 다크에선 푸터 글자색(바탕과 구분). 좁은 화면(≤40rem)은 루비처럼 숨긴다.
+// 산타 그림(251×128)은 빗변에 발이 닿게 45° 돌려 놓고, 삼각형 밖은 clipPath 로 자른다.
+import { SITE } from '../site';
+---
+
+<a class="santa-corner" href={SITE.github} rel="me" aria-label="깃허브" data-tooltip="깃허브">
+  <svg viewBox="0 0 250 250" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id="santa-corner-clip"><path d="M0,0 L250,0 L250,250 Z"></path></clipPath>
+    </defs>
+    <path class="corner-bg" d="M0,0 L250,0 L250,250 Z"></path>
+    <g clip-path="url(#santa-corner-clip)">
+      <g class="santa-slide">
+        <g transform="rotate(45 156 94)">
+          <g class="santa-rock">
+            <image href={SITE.brandMark} x="81" y="56" width="150" height="76.5"></image>
+          </g>
+        </g>
+      </g>
+    </g>
+  </svg>
+</a>
+
+<style>
+  .santa-corner {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 9; /* 고정 헤더(8) 위 */
+    width: 6rem;
+    height: 6rem;
+    color: var(--footer-bg);
+    /* 네모 상자의 빈 아래왼쪽 반이 헤더 검색 버튼을 가렸다(11-05 실측) — 삼각형과 산타만 눌리게 */
+    pointer-events: none;
+    /* 맨 위에선 모서리 밖으로 접혀 있다 */
+    transform: translate(45%, -45%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.3s,
+      visibility 0s linear 0.45s;
+  }
+  :global(html.scrolled) .santa-corner {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.25s,
+      visibility 0s;
+  }
+  .santa-corner:hover,
+  .santa-corner:focus-visible {
+    color: color-mix(in srgb, var(--footer-bg) 82%, #ffffff);
+    text-decoration: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    .santa-corner {
+      color: var(--footer-fg);
+    }
+    .santa-corner:hover,
+    .santa-corner:focus-visible {
+      color: #ffffff;
+    }
+  }
+  .santa-corner svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .corner-bg {
+    fill: currentColor;
+    transition: fill var(--ease);
+  }
+  .corner-bg,
+  .santa-corner image {
+    pointer-events: auto;
+  }
+  /* 산타는 삼각형보다 한 박자 늦게 모서리에서 비탈을 따라 내려온다 */
+  .santa-slide {
+    transform: translate(70px, -70px);
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s;
+  }
+  :global(html.scrolled) .santa-slide {
+    transform: none;
+  }
+  .santa-rock {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .santa-corner:hover .santa-rock,
+  .santa-corner:focus-visible .santa-rock {
+    animation: santa-tug 0.56s ease-in-out;
+  }
+  @keyframes santa-tug {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    25% {
+      transform: rotate(-4deg);
+    }
+    60% {
+      transform: rotate(3deg);
+    }
+  }
+  /* 왼쪽 말풍선 */
+  .santa-corner::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: 1rem;
+    right: calc(100% - 0.75rem);
+    padding: 0.55rem 0.6rem;
+    font-size: 0.9rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: #ffffff;
+    background: #323232;
+    border-radius: 2px;
+    opacity: 0;
+    transform: translateX(4px);
+    transition:
+      opacity var(--ease),
+      transform var(--ease);
+    pointer-events: none;
+  }
+  .santa-corner:hover::after,
+  .santa-corner:focus-visible::after {
+    opacity: 1;
+    transform: none;
+  }
+  @media (max-width: 40rem) {
+    .santa-corner {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .santa-corner,
+    .santa-slide,
+    .santa-corner::after {
+      transition: none;
+    }
+    .santa-corner:hover .santa-rock,
+    .santa-corner:focus-visible .santa-rock {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,295 @@
+---
+// 검색 — ruby-kim.github.io 의 검색 모달(Matery 테마 #searchModal, 2026-11-05 실측)을 네이티브 <dialog> 로.
+// 실측: 너비 80%(1280 에서 1024) · 위 10% · 최대 높이 70% · 바탕 #fafafa · 안쪽 24px · 제목 "검색" 25.6px + 돋보기 ·
+// 입력칸 16px 밑줄 하나(포커스하면 강조색) · 결과는 글마다 제목(22.4px 강조색) + 본문 발췌(16px 회색, 첫 일치 앞 20자~뒤 80자) ·
+// 일치 단어는 <em>(주황 글자 #e96900 + 연회색 바탕). 바탕을 누르거나 Esc 로 닫는다.
+// 검색 규칙도 루비 스크립트와 같다 — 공백·하이픈으로 나눈 낱말 전부가 제목이나 본문에 있어야 한다(대소문자 무시).
+// 색인은 /search.json(src/pages/search.json.ts) — 처음 열 때 한 번 받는다. 여는 버튼은 Layout 헤더의 .search-open.
+import NavIcon from './NavIcon.astro';
+---
+
+<dialog class="search-modal" aria-labelledby="search-title">
+  <div class="search-box">
+    <div class="search-head">
+      <h2 id="search-title" class="search-title"><NavIcon name="search" />검색</h2>
+      <button type="button" class="search-close" aria-label="닫기">×</button>
+    </div>
+    <input
+      type="search"
+      class="search-input"
+      placeholder="검색어를 입력하세요"
+      autocomplete="off"
+      aria-label="검색어"
+    />
+    <div class="search-result" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<script>
+  type Entry = { title: string; url: string; date: string; content: string };
+
+  const dialog = document.querySelector<HTMLDialogElement>('.search-modal');
+  const input = dialog?.querySelector<HTMLInputElement>('.search-input');
+  const out = dialog?.querySelector<HTMLElement>('.search-result');
+
+  if (dialog && input && out) {
+    let index: Entry[] | null = null;
+    let loading: Promise<Entry[]> | null = null;
+    const load = () =>
+      (loading ??= fetch('/search.json')
+        .then((r) => r.json())
+        .then((d: Entry[]) => (index = d)));
+
+    const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    // 일치 낱말을 <em class="search-keyword"> 로 감싼다 — 텍스트 노드로 조립해 innerHTML 을 쓰지 않는다
+    function highlight(text: string, keywords: string[]): DocumentFragment {
+      const frag = document.createDocumentFragment();
+      const re = new RegExp(keywords.map(escapeRe).join('|'), 'gi');
+      let last = 0;
+      for (const m of text.matchAll(re)) {
+        const at = m.index ?? 0;
+        if (m[0].length === 0) continue;
+        if (at > last) frag.append(text.slice(last, at));
+        const em = document.createElement('em');
+        em.className = 'search-keyword';
+        em.textContent = m[0];
+        frag.append(em);
+        last = at + m[0].length;
+      }
+      if (last < text.length) frag.append(text.slice(last));
+      return frag;
+    }
+
+    function render(query: string) {
+      out.replaceChildren();
+      const keywords = query.trim().toLowerCase().split(/[\s-]+/).filter(Boolean);
+      if (keywords.length === 0 || !index) return;
+
+      const list = document.createElement('ul');
+      list.className = 'search-result-list';
+      for (const entry of index) {
+        const title = entry.title.toLowerCase();
+        const content = entry.content.toLowerCase();
+        if (!keywords.every((k) => title.includes(k) || content.includes(k))) continue;
+
+        // 발췌 — 첫 낱말이 본문에 처음 나오는 자리 앞 20자 ~ 뒤 80자(루비와 같은 창). 제목에만 있으면 본문 첫머리 100자
+        const at = Math.max(content.indexOf(keywords[0]), 0);
+        const start = Math.max(at - 20, 0);
+        const end = Math.min(start === 0 ? 100 : at + 80, entry.content.length);
+        const excerpt =
+          (start > 0 ? '…' : '') + entry.content.slice(start, end) + (end < entry.content.length ? '…' : '');
+
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.className = 'search-result-title';
+        a.href = entry.url;
+        a.append(highlight(entry.title, keywords));
+        const p = document.createElement('p');
+        p.className = 'search-result-text';
+        p.append(highlight(excerpt, keywords));
+        li.append(a, p);
+        list.append(li);
+      }
+
+      if (list.children.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'search-empty';
+        p.textContent = '검색 결과가 없습니다.';
+        out.append(p);
+        return;
+      }
+      out.append(list);
+    }
+
+    const open = () => {
+      dialog.showModal();
+      input.focus();
+      load().then(() => render(input.value));
+    };
+    document.querySelectorAll<HTMLButtonElement>('.search-open').forEach((b) => b.addEventListener('click', open));
+    dialog.querySelector('.search-close')?.addEventListener('click', () => dialog.close());
+    // 바탕(backdrop) 클릭으로 닫기 — dialog 자체엔 padding 이 없어 target 이 dialog 면 상자 바깥을 누른 것
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    input.addEventListener('input', () => render(input.value));
+    // Esc — <input type="search"> 는 Esc 를 "입력 지우기" 로 먼저 먹어 dialog 가 안 닫혔다(11-05 실측). 한 번에 닫는다
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        dialog.close();
+      }
+    });
+  }
+</script>
+
+<style>
+  .search-modal {
+    width: min(80%, 64rem);
+    max-height: 70vh;
+    margin: 10vh auto 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--panel-bg);
+    color: var(--fg);
+    box-shadow:
+      0 24px 38px 3px rgba(0, 0, 0, 0.14),
+      0 9px 46px 8px rgba(0, 0, 0, 0.12),
+      0 11px 15px -7px rgba(0, 0, 0, 0.2);
+    overflow: auto;
+    /* 열림 모션 — 루비(Materialize modal, 2026-11-05 사용자 "너무 딱 나온다"): 250ms easeOutCubic, 위 4%→10% 로 내려오며
+       0.8배→1배, 투명→불투명. 바탕은 250ms 에 0→0.5. 닫힐 때는 거꾸로(allow-discrete 로 display 를 늦춘다) */
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.25s cubic-bezier(0.215, 0.61, 0.355, 1),
+      transform 0.25s cubic-bezier(0.215, 0.61, 0.355, 1),
+      overlay 0.25s allow-discrete,
+      display 0.25s allow-discrete;
+  }
+  .search-modal::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+    transition:
+      background-color 0.25s ease-out,
+      overlay 0.25s allow-discrete,
+      display 0.25s allow-discrete;
+  }
+  @starting-style {
+    .search-modal[open] {
+      opacity: 0;
+      transform: translateY(-6vh) scale(0.8);
+    }
+    .search-modal[open]::backdrop {
+      background: rgba(0, 0, 0, 0);
+    }
+  }
+  .search-modal:not([open]) {
+    opacity: 0;
+    transform: translateY(-6vh) scale(0.8);
+  }
+  .search-modal:not([open])::backdrop {
+    background: rgba(0, 0, 0, 0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .search-modal,
+    .search-modal::backdrop {
+      transition: none;
+    }
+  }
+  .search-box {
+    padding: 1.5rem;
+  }
+  .search-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .search-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .search-title :global(.nav-icon) {
+    width: 1em;
+    height: 1em;
+    margin-right: 0;
+  }
+  .search-close {
+    all: unset;
+    cursor: pointer;
+    padding: 0.1rem 0.5rem;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--fg-muted);
+    border-radius: 2px;
+  }
+  .search-close:hover {
+    color: var(--fg);
+  }
+  .search-input {
+    display: block;
+    width: 100%;
+    margin: 0.75rem 0 0.5rem;
+    padding: 0.6rem 0;
+    font: inherit;
+    font-size: 1rem;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--fg) 40%, transparent);
+    border-radius: 0;
+    outline: none;
+    transition:
+      border-color var(--ease),
+      box-shadow var(--ease);
+  }
+  .search-input:focus {
+    border-bottom-color: var(--accent);
+    box-shadow: 0 1px 0 0 var(--accent);
+  }
+  .search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  @media (max-width: 40rem) {
+    .search-modal {
+      width: calc(100% - 2rem);
+      max-height: 80vh;
+      margin-top: 1rem;
+    }
+    .search-box {
+      padding: 1.1rem;
+    }
+    .search-title {
+      font-size: 1.35rem;
+    }
+  }
+</style>
+
+<style is:global>
+  /* 모달이 열린 동안 뒤 페이지가 안 움직이게 */
+  html:has(dialog.search-modal[open]) {
+    overflow: hidden;
+  }
+  /* 결과 목록은 script 가 만들어 Astro 범위(data-astro-cid)가 안 붙는다 — 전역으로, .search-modal 아래로 한정 */
+  .search-modal .search-result-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .search-modal .search-result-list li {
+    padding: 0.95rem 0 0.3rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .search-modal .search-result-title {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--accent);
+  }
+  .search-modal .search-result-text {
+    margin: 0.75rem 0 1rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--fg-muted);
+  }
+  .search-modal .search-keyword {
+    font-style: normal;
+    color: #e96900;
+    background: color-mix(in srgb, var(--fg) 6%, transparent);
+    padding: 0 0.25em;
+    border-radius: 2px;
+  }
+  .search-modal .search-empty {
+    margin: 1rem 0 0.25rem;
+    color: var(--fg-muted);
+  }
+</style>
