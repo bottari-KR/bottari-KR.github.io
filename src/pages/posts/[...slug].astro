@@ -36,9 +36,12 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 // 글 머리 정보 줄 — 작성일 · 글자 수 · 읽기 시간(레퍼런스 post-info 와 같은 셋)
 const chars = countChars(post.body);
 const minutes = readingMinutes(post, chars);
-// 이웃 글 두 자리 — 끝 글이라 한쪽이 비면 그 자리에 지금 글을 「현재」 딱지로 세운다(ruby-kim 최신 글 실측: 현재 + 다음)
-const left = older ?? post;
-const right = newer ?? post;
+// 이웃 글 두 자리 — 가운데 글은 왼쪽 「이전」 · 오른쪽 「다음」. 끝 글이라 한쪽이 비면 지금 글을 「현재」 딱지로 세우되
+// 「현재」는 항상 왼쪽이고(사용자 지정 2026-11-27) 남은 이웃 글이 오른쪽으로 간다(ruby-kim 최신 글 실측: 현재 + 다음).
+type Badge = 'prev' | 'next' | 'current';
+const isEdge = !older || !newer;
+const left: { post: Post; badge: Badge } = isEdge ? { post, badge: 'current' } : { post: older, badge: 'prev' };
+const right: { post: Post; badge: Badge } = newer ? { post: newer, badge: 'next' } : { post: older!, badge: 'prev' };
 ---
 
 {/* cover 는 목록 카드 미리보기와 공유 카드(og:image)에만 쓴다 — 글 머리에는 안 보인다(본문 그림과 겹쳐서, 2026-10-26) */}
@@ -99,30 +102,30 @@ const right = newer ?? post;
           <nav class="siblings" aria-label="이웃 글">
             <div>
               <PostCard
-                href={postHref(left)}
-                title={left.data.title}
-                description={left.data.description}
-                pubDate={left.data.pubDate}
-                categories={left.data.categories}
-                tags={left.data.tags}
-                cover={left.data.cover}
+                href={postHref(left.post)}
+                title={left.post.data.title}
+                description={left.post.data.description}
+                pubDate={left.post.data.pubDate}
+                categories={left.post.data.categories}
+                tags={left.post.data.tags}
+                cover={left.post.data.cover}
                 headingLevel="h2"
-                badge={older ? 'prev' : 'current'}
+                badge={left.badge}
                 badgeSide="left"
                 reveal="fade-up"
               />
             </div>
             <div>
               <PostCard
-                href={postHref(right)}
-                title={right.data.title}
-                description={right.data.description}
-                pubDate={right.data.pubDate}
-                categories={right.data.categories}
-                tags={right.data.tags}
-                cover={right.data.cover}
+                href={postHref(right.post)}
+                title={right.post.data.title}
+                description={right.post.data.description}
+                pubDate={right.post.data.pubDate}
+                categories={right.post.data.categories}
+                tags={right.post.data.tags}
+                cover={right.post.data.cover}
                 headingLevel="h2"
-                badge={newer ? 'next' : 'current'}
+                badge={right.badge}
                 badgeSide="right"
                 reveal="fade-up"
               />
