@@ -36,13 +36,12 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 // 글 머리 정보 줄 — 작성일 · 글자 수 · 읽기 시간(레퍼런스 post-info 와 같은 셋)
 const chars = countChars(post.body);
 const minutes = readingMinutes(post, chars);
-// 이웃 글 두 자리 — ruby-kim 실측(2026-11-27, 최신·가운데·끝 글 세 쪽): 목록(최신순)을 읽어 내려가는 방향이라
-// 왼쪽 「이전」 = 더 새 글, 오른쪽 「다음」 = 더 옛 글. 최신 글은 왼쪽이 비어 지금 글이 「현재」로 선다(현재 + 다음).
-// 가장 옛 글은 오른쪽이 비는데, 「현재」는 항상 왼쪽이라(사용자 지정) 새 글 「이전」이 오른쪽으로 간다.
+// 이웃 글 두 자리 — ruby-kim 테마 그대로(2026-11-27 실측 + 사용자 "루비님 테마대로"): 목록(최신순)을 읽어 내려가는 방향이라
+// 왼쪽 「이전」 = 더 새 글, 오른쪽 「다음」 = 더 옛 글. 한쪽이 비면 그 자리에 지금 글이 「현재」로 선다
+// (최신 글 = 현재 + 다음, 가장 옛 글 = 이전 + 현재).
 type Badge = 'prev' | 'next' | 'current';
-const isEdge = !older || !newer;
-const left: { post: Post; badge: Badge } = isEdge ? { post, badge: 'current' } : { post: newer, badge: 'prev' };
-const right: { post: Post; badge: Badge } = older ? { post: older, badge: 'next' } : { post: newer!, badge: 'prev' };
+const left: { post: Post; badge: Badge } = newer ? { post: newer, badge: 'prev' } : { post, badge: 'current' };
+const right: { post: Post; badge: Badge } = older ? { post: older, badge: 'next' } : { post, badge: 'current' };
 ---
 
 {/* cover 는 목록 카드 미리보기와 공유 카드(og:image)에만 쓴다 — 글 머리에는 안 보인다(본문 그림과 겹쳐서, 2026-10-26) */}
