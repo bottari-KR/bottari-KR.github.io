@@ -201,19 +201,61 @@ function isCurrent(href: string) {
         });
       }
 
-      // 클릭 먹 자국 — ruby-kim 의 클릭 하트(clicklove.js) 자리에, 붓으로 대각선을 내리그은 획(사용자 지정 2026-11-27).
-      // 오른쪽 위에서 왼쪽 아래로 0.14초에 그어지고 0.5초에 걸쳐 번지며 사라진다. 스타일은 전부 인라인 — script 가 만든
-      // 요소엔 Astro 범위 CSS 가 안 붙는다. 색은 본문 글자색(--fg)이라 다크 모드에선 밝은 획.
+      // 클릭 먹 자국 — ruby-kim 의 클릭 하트(clicklove.js, 약 20px) 자리에 같은 크기의 붓 획(사용자 지정 2026-11-27).
+      // 오른쪽 위에서 왼쪽 아래로 그어지고 번지며 사라진다. 스타일은 전부 인라인 — script 가 만든 요소엔 Astro 범위 CSS 가
+      // 안 붙는다. 색은 클릭한 자리 바탕의 밝기로 고른다(밝으면 먹색, 어두우면 흰색 — 푸터·어두운 그림·다크 모드).
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'animate' in Element.prototype) {
-        const W = 132;
-        const H = 30;
-        // 획 = 굵게 눌러 시작(오른쪽)해 가늘게 빠지는 몸통 + 갈라진 붓끝 두 가닥 + 튄 먹 세 점
+        const INK_DARK = '#161616';
+        const INK_LIGHT = '#f6f4ee';
+        const lum = (r: number, g: number, b: number) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        const probe = document.createElement('canvas');
+        probe.width = probe.height = 1;
+        const pctx = probe.getContext('2d', { willReadFrequently: true });
+        // 그림 위라면 클릭한 그 점의 픽셀을 읽는다(object-fit: cover 보정). 투명하면 null → 아래 요소로 내려간다.
+        const imgLum = (img: HTMLImageElement, x: number, y: number): number | null => {
+          if (!pctx || !img.complete || !img.naturalWidth) return null;
+          try {
+            const r = img.getBoundingClientRect();
+            const cover = getComputedStyle(img).objectFit === 'cover';
+            const sx = r.width / img.naturalWidth;
+            const sy = r.height / img.naturalHeight;
+            const kx = cover ? Math.max(sx, sy) : sx;
+            const ky = cover ? Math.max(sx, sy) : sy;
+            const ix = (x - r.left - (r.width - img.naturalWidth * kx) / 2) / kx;
+            const iy = (y - r.top - (r.height - img.naturalHeight * ky) / 2) / ky;
+            pctx.clearRect(0, 0, 1, 1);
+            pctx.drawImage(img, ix, iy, 1, 1, 0, 0, 1, 1);
+            const [cr, cg, cb, ca] = pctx.getImageData(0, 0, 1, 1).data;
+            return ca < 128 ? null : lum(cr, cg, cb);
+          } catch {
+            return null;
+          }
+        };
+        const isDarkAt = (x: number, y: number): boolean => {
+          let shade = 1; // 그림 위에 덮인 어두운 그러데이션(글 카드 표지)만큼 어둡게 본다
+          for (const el of document.elementsFromPoint(x, y)) {
+            if (el instanceof HTMLImageElement) {
+              const l = imgLum(el, x, y);
+              if (l !== null) return l * shade < 0.5;
+              continue;
+            }
+            const cs = getComputedStyle(el);
+            if (cs.backgroundImage.includes('gradient') && /rgba?\(0,\s*0,\s*0/.test(cs.backgroundImage)) shade = 0.75;
+            const m = cs.backgroundColor.match(/[\d.]+/g);
+            if (!m) continue;
+            const [r, g, b, a = '1'] = m;
+            if (+a >= 0.5) return lum(+r, +g, +b) < 0.5;
+          }
+          return false;
+        };
+
+        // 획 = 굵게 눌러 시작(오른쪽 위)해 가늘게 빠지는 몸통 + 튄 먹 두 점. 화면에서 약 22px.
+        const SIZE = 24;
         const INK =
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" fill="currentColor">` +
-          '<path d="M130 12c-3-5-11-6-22-5C78 9 42 13 3 19c38-2 72-3 103-1 13 1 22-1 24-6z"/>' +
-          '<path d="M44 20.5c-14 1.200-27 2.800-40 5.200 13-1.200 27-2.800 40-5.200z" opacity=".75"/>' +
-          '<path d="M30 11.500c-9 1.600-17 3.400-25 5.600 8-1.400 17-3.200 25-5.600z" opacity=".6"/>' +
-          '<circle cx="118" cy="24" r="1.7"/><circle cx="103" cy="3.200" r="1.100"/><circle cx="12" cy="27.500" r="0.900"/>' +
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="${SIZE}" height="${SIZE}" fill="currentColor" overflow="visible">` +
+          '<path d="M36.5 5.500c-1.8-2.6-5.2-2-8.4.600C19 13.5 11 22.5 3 35.500c9.5-9 19-16.5 29.5-23.5 3.3-2.2 5.6-4.3 4-6.500z"/>' +
+          '<path d="M12.5 30.500c-3.2 2.6-6 5.2-8.5 8 3.2-2.2 6-4.8 8.5-8z" opacity=".7"/>' +
+          '<circle class="d" cx="34" cy="17" r="1.5"/><circle class="d" cx="25" cy="4" r="1.1"/>' +
           '</svg>';
         addEventListener(
           'pointerdown',
@@ -222,23 +264,33 @@ function isCurrent(href: string) {
             const el = document.createElement('span');
             el.setAttribute('aria-hidden', 'true');
             el.innerHTML = INK;
-            const angle = -38 + (Math.random() * 14 - 7); // 오른쪽 위 → 왼쪽 아래, 매번 조금씩 다른 각도
-            const scale = 0.9 + Math.random() * 0.3;
+            // 대각선 네 방향(↙ ↖ ↗ ↘) 중 하나를 누를 때마다 무작위로 — 통째로 돌리므로 긋는 방향도 같이 돈다. 거기에 ±8° 흔들림
+            const angle = Math.floor(Math.random() * 4) * 90 + (Math.random() * 16 - 8);
             el.style.cssText =
-              `position:fixed;left:${e.clientX - W / 2}px;top:${e.clientY - H / 2}px;width:${W}px;height:${H}px;` +
-              `z-index:99999;pointer-events:none;color:var(--fg);line-height:0;` +
-              `transform:rotate(${angle}deg) scale(${scale});`;
+              `position:fixed;left:${e.clientX - SIZE / 2}px;top:${e.clientY - SIZE / 2}px;width:${SIZE}px;height:${SIZE}px;` +
+              `z-index:99999;pointer-events:none;line-height:0;color:${isDarkAt(e.clientX, e.clientY) ? INK_LIGHT : INK_DARK};` +
+              `transform:rotate(${angle}deg);`;
             document.body.appendChild(el);
-            el.animate([{ clipPath: 'inset(-20% 0 -20% 100%)' }, { clipPath: 'inset(-20% 0 -20% 0)' }], {
-              duration: 140,
+            // 획의 굵은 머리에서 가는 꼬리 쪽으로 그어진다
+            el.animate([{ clipPath: 'inset(-30% -30% 130% -30%)' }, { clipPath: 'inset(-30%)' }], {
+              duration: 130,
               easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)',
+            });
+            // 튄 먹은 획 바깥으로 조금 날아간다
+            el.querySelectorAll<SVGElement>('.d').forEach((d, i) => {
+              d.animate([{ transform: 'translate(0,0)' }, { transform: i ? 'translate(-4px,-7px)' : 'translate(8px,5px)' }], {
+                duration: 420,
+                delay: 90,
+                easing: 'ease-out',
+                fill: 'forwards',
+              });
             });
             el.animate(
               [
-                { opacity: 0.88, filter: 'blur(0)' },
-                { opacity: 0, filter: 'blur(1.5px)' },
+                { opacity: 0.9, filter: 'blur(0)' },
+                { opacity: 0, filter: 'blur(0.8px)' },
               ],
-              { duration: 500, delay: 180, easing: 'ease-out', fill: 'forwards' },
+              { duration: 480, delay: 170, easing: 'ease-out', fill: 'forwards' },
             ).onfinish = () => el.remove();
           },
           { passive: true },
