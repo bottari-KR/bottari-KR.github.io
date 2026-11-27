@@ -200,6 +200,50 @@ function isCurrent(href: string) {
           scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
         });
       }
+
+      // 클릭 먹 자국 — ruby-kim 의 클릭 하트(clicklove.js) 자리에, 붓으로 대각선을 내리그은 획(사용자 지정 2026-11-27).
+      // 오른쪽 위에서 왼쪽 아래로 0.14초에 그어지고 0.5초에 걸쳐 번지며 사라진다. 스타일은 전부 인라인 — script 가 만든
+      // 요소엔 Astro 범위 CSS 가 안 붙는다. 색은 본문 글자색(--fg)이라 다크 모드에선 밝은 획.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'animate' in Element.prototype) {
+        const W = 132;
+        const H = 30;
+        // 획 = 굵게 눌러 시작(오른쪽)해 가늘게 빠지는 몸통 + 갈라진 붓끝 두 가닥 + 튄 먹 세 점
+        const INK =
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" fill="currentColor">` +
+          '<path d="M130 12c-3-5-11-6-22-5C78 9 42 13 3 19c38-2 72-3 103-1 13 1 22-1 24-6z"/>' +
+          '<path d="M44 20.5c-14 1.200-27 2.800-40 5.200 13-1.200 27-2.800 40-5.200z" opacity=".75"/>' +
+          '<path d="M30 11.500c-9 1.600-17 3.400-25 5.600 8-1.400 17-3.200 25-5.600z" opacity=".6"/>' +
+          '<circle cx="118" cy="24" r="1.7"/><circle cx="103" cy="3.200" r="1.100"/><circle cx="12" cy="27.500" r="0.900"/>' +
+          '</svg>';
+        addEventListener(
+          'pointerdown',
+          (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            const el = document.createElement('span');
+            el.setAttribute('aria-hidden', 'true');
+            el.innerHTML = INK;
+            const angle = -38 + (Math.random() * 14 - 7); // 오른쪽 위 → 왼쪽 아래, 매번 조금씩 다른 각도
+            const scale = 0.9 + Math.random() * 0.3;
+            el.style.cssText =
+              `position:fixed;left:${e.clientX - W / 2}px;top:${e.clientY - H / 2}px;width:${W}px;height:${H}px;` +
+              `z-index:99999;pointer-events:none;color:var(--fg);line-height:0;` +
+              `transform:rotate(${angle}deg) scale(${scale});`;
+            document.body.appendChild(el);
+            el.animate([{ clipPath: 'inset(-20% 0 -20% 100%)' }, { clipPath: 'inset(-20% 0 -20% 0)' }], {
+              duration: 140,
+              easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)',
+            });
+            el.animate(
+              [
+                { opacity: 0.88, filter: 'blur(0)' },
+                { opacity: 0, filter: 'blur(1.5px)' },
+              ],
+              { duration: 500, delay: 180, easing: 'ease-out', fill: 'forwards' },
+            ).onfinish = () => el.remove();
+          },
+          { passive: true },
+        );
+      }
     </script>
   </body>
 </html>
