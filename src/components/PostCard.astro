@@ -17,6 +17,7 @@ interface Props {
   headingLevel?: 'h2' | 'h3';
   /** 글 맨 아래 이웃 글 카드에서만 — 그림 모서리에 「이전」·「다음」·「현재」 딱지(ruby-kim .article-badge 실측) */
   badge?: 'prev' | 'next' | 'current';
+  /** 화살표는 딱지 글자가 아니라 카드가 선 쪽을 따른다 — 오른쪽 카드의 「이전」은 「이전 ›」(2026-11-27 사용자 지정) */
   /** 딱지가 붙는 모서리 — 안 주면 이전 = 왼쪽, 다음 = 오른쪽. 「현재」는 빈 쪽 자리에 서므로 부르는 쪽이 정한다 */
   badgeSide?: 'left' | 'right';
   reveal?: 'zoom-in' | 'fade-up';
@@ -39,7 +40,7 @@ const label = categories.map((c) => `${CATEGORY_EMOJI[c as Category] ?? ''} ${c}
         {
           badge && (
             <span class:list={['badge', side]}>
-              {badge === 'prev' && (
+              {badge !== 'current' && side === 'left' && (
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
@@ -51,7 +52,7 @@ const label = categories.map((c) => `${CATEGORY_EMOJI[c as Category] ?? ''} ${c}
                 </svg>
               )}
               {{ prev: '이전', next: '다음', current: '현재' }[badge]}
-              {badge === 'next' && (
+              {badge !== 'current' && side === 'right' && (
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
