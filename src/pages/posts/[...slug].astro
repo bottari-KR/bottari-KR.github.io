@@ -36,6 +36,9 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 // 글 머리 정보 줄 — 작성일 · 글자 수 · 읽기 시간(레퍼런스 post-info 와 같은 셋)
 const chars = countChars(post.body);
 const minutes = readingMinutes(post, chars);
+// 이웃 글 두 자리 — 끝 글이라 한쪽이 비면 그 자리에 지금 글을 「현재」 딱지로 세운다(ruby-kim 최신 글 실측: 현재 + 다음)
+const left = older ?? post;
+const right = newer ?? post;
 ---
 
 {/* cover 는 목록 카드 미리보기와 공유 카드(og:image)에만 쓴다 — 글 머리에는 안 보인다(본문 그림과 겹쳐서, 2026-10-26) */}
@@ -95,36 +98,34 @@ const minutes = readingMinutes(post, chars);
         (newer || older) && (
           <nav class="siblings" aria-label="이웃 글">
             <div>
-              {older && (
-                <PostCard
-                  href={postHref(older)}
-                  title={older.data.title}
-                  description={older.data.description}
-                  pubDate={older.data.pubDate}
-                  categories={older.data.categories}
-                  tags={older.data.tags}
-                  cover={older.data.cover}
-                  headingLevel="h2"
-                  badge="prev"
-                  reveal="fade-up"
-                />
-              )}
+              <PostCard
+                href={postHref(left)}
+                title={left.data.title}
+                description={left.data.description}
+                pubDate={left.data.pubDate}
+                categories={left.data.categories}
+                tags={left.data.tags}
+                cover={left.data.cover}
+                headingLevel="h2"
+                badge={older ? 'prev' : 'current'}
+                badgeSide="left"
+                reveal="fade-up"
+              />
             </div>
             <div>
-              {newer && (
-                <PostCard
-                  href={postHref(newer)}
-                  title={newer.data.title}
-                  description={newer.data.description}
-                  pubDate={newer.data.pubDate}
-                  categories={newer.data.categories}
-                  tags={newer.data.tags}
-                  cover={newer.data.cover}
-                  headingLevel="h2"
-                  badge="next"
-                  reveal="fade-up"
-                />
-              )}
+              <PostCard
+                href={postHref(right)}
+                title={right.data.title}
+                description={right.data.description}
+                pubDate={right.data.pubDate}
+                categories={right.data.categories}
+                tags={right.data.tags}
+                cover={right.data.cover}
+                headingLevel="h2"
+                badge={newer ? 'next' : 'current'}
+                badgeSide="right"
+                reveal="fade-up"
+              />
             </div>
           </nav>
         )
@@ -396,9 +397,6 @@ const minutes = readingMinutes(post, chars);
   @media (max-width: 40rem) {
     .siblings {
       grid-template-columns: 1fr;
-    }
-    .siblings > div:empty {
-      display: none;
     }
   }
 </style>
