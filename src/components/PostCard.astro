@@ -15,21 +15,41 @@ interface Props {
   tags?: readonly string[];
   cover?: string;
   headingLevel?: 'h2' | 'h3';
+  /** 글 맨 아래 이웃 글 카드에서만 — 그림 모서리에 「이전」·「다음」 딱지(ruby-kim .article-badge 실측) */
+  badge?: 'prev' | 'next';
+  reveal?: 'zoom-in' | 'fade-up';
 }
 
-const { href, title, description, pubDate, categories, tags = [], cover = '', headingLevel = 'h2' } = Astro.props;
+const { href, title, description, pubDate, categories, tags = [], cover = '', headingLevel = 'h2', badge, reveal = 'zoom-in' } = Astro.props;
 const Heading = headingLevel;
 const img = cover || SITE.ogImage;
 const iso = pubDate.toISOString().slice(0, 10);
 const label = categories.map((c) => `${CATEGORY_EMOJI[c as Category] ?? ''} ${c}`.trim()).join(' · ');
 ---
 
-<div class="item" data-reveal="zoom-in">
+<div class="item" data-reveal={reveal}>
   <article class="card">
     <a class="img-link" href={href}>
       <div class="img-wrap">
         <img class="img" src={img} alt="" width="1600" height="900" loading="lazy" decoding="async" />
         <div class="overlay" aria-hidden="true"></div>
+        {
+          badge && (
+            <span class:list={['badge', badge]}>
+              {badge === 'prev' && (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              )}
+              {badge === 'prev' ? '이전' : '다음'}
+              {badge === 'next' && (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              )}
+            </span>
+          )
+        }
         <div class="meta">
           <span class="cat">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" fill="currentColor" /></svg>
@@ -108,6 +128,34 @@ const label = categories.map((c) => `${CATEGORY_EMOJI[c as Category] ?? ''} ${c}
     inset: 0;
     background: linear-gradient(to bottom, rgb(0 0 0 / 0.08) 0%, rgb(0 0 0 / 0.55) 100%);
     pointer-events: none;
+  }
+  /* 이웃 글 딱지 — 카드 모서리에 붙은 흰 귀(루비: 흰 바탕 · 강조색 글씨 · 안쪽 모서리만 둥글게) */
+  .badge {
+    position: absolute;
+    top: 0;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.3rem 0.75rem;
+    background: var(--card-bg);
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .badge svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+  .badge.prev {
+    left: 0;
+    padding-left: 0.5rem;
+    border-radius: 0 0 10px 0;
+  }
+  .badge.next {
+    right: 0;
+    padding-right: 0.5rem;
+    border-radius: 0 0 0 10px;
   }
   .meta {
     position: absolute;
