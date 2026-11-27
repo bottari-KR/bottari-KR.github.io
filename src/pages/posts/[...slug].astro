@@ -41,6 +41,7 @@ const minutes = readingMinutes(post, chars);
 {/* cover 는 목록 카드 미리보기와 공유 카드(og:image)에만 쓴다 — 글 머리에는 안 보인다(본문 그림과 겹쳐서, 2026-10-26) */}
 <Layout title={title} description={description} ogType="article" image={cover || undefined} publishedTime={pubDate}>
   <div class="post-grid">
+    <div class="post-main">
     <article class="post-card">
       <header class="post-head">
         <p class="eyebrow">{categories.map((c) => <a href={categoryHref(c)}>{c}</a>)}</p>
@@ -90,6 +91,46 @@ const minutes = readingMinutes(post, chars);
       }
     </article>
 
+      {
+        (newer || older) && (
+          <nav class="siblings" aria-label="이웃 글">
+            <div>
+              {older && (
+                <PostCard
+                  href={postHref(older)}
+                  title={older.data.title}
+                  description={older.data.description}
+                  pubDate={older.data.pubDate}
+                  categories={older.data.categories}
+                  tags={older.data.tags}
+                  cover={older.data.cover}
+                  headingLevel="h2"
+                  badge="prev"
+                  reveal="fade-up"
+                />
+              )}
+            </div>
+            <div>
+              {newer && (
+                <PostCard
+                  href={postHref(newer)}
+                  title={newer.data.title}
+                  description={newer.data.description}
+                  pubDate={newer.data.pubDate}
+                  categories={newer.data.categories}
+                  tags={newer.data.tags}
+                  cover={newer.data.cover}
+                  headingLevel="h2"
+                  badge="next"
+                  reveal="fade-up"
+                />
+              )}
+            </div>
+          </nav>
+        )
+      }
+    </div>
+
     {
       toc.length > 0 && (
         <aside class="toc" aria-label="목차">
@@ -127,44 +168,6 @@ const minutes = readingMinutes(post, chars);
     )
   }
 
-  {
-    (newer || older) && (
-      <nav class="siblings" aria-label="이웃 글">
-        <div>
-          {older && (
-            <PostCard
-              href={postHref(older)}
-              title={older.data.title}
-              description={older.data.description}
-              pubDate={older.data.pubDate}
-              categories={older.data.categories}
-              tags={older.data.tags}
-              cover={older.data.cover}
-              headingLevel="h2"
-              badge="prev"
-              reveal="fade-up"
-            />
-          )}
-        </div>
-        <div>
-          {newer && (
-            <PostCard
-              href={postHref(newer)}
-              title={newer.data.title}
-              description={newer.data.description}
-              pubDate={newer.data.pubDate}
-              categories={newer.data.categories}
-              tags={newer.data.tags}
-              cover={newer.data.cover}
-              headingLevel="h2"
-              badge="next"
-              reveal="fade-up"
-            />
-          )}
-        </div>
-      </nav>
-    )
-  }
 </Layout>
 
 <!-- 목차 스크롤스파이 — 뷰포트 상단 기준 지나간 마지막 표제를 활성화 -->
@@ -326,14 +329,20 @@ const minutes = readingMinutes(post, chars);
     font-weight: 600;
   }
 
-  /* 이웃 글 — 홈과 같은 글 카드 두 장(표지 포함, ruby-kim #prenext-posts 실측). 왼쪽 = 이전, 오른쪽 = 다음 */
+  /* 이웃 글 — 홈과 같은 글 카드 두 장(표지 포함, ruby-kim #prenext-posts 실측), 글 카드와 같은 폭. 왼쪽 = 이전, 오른쪽 = 다음 */
   .siblings {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
-    margin-top: 3rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--rule);
+    margin-top: 2rem;
+  }
+  /* 두 카드 높이를 맞춘다 — 요약·태그 줄 수가 달라도 아래 선이 같게 */
+  .siblings > div {
+    display: grid;
+  }
+  /* 글 카드 + 이웃 글이 한 열 — 이웃 글 카드가 목차 열까지 넘어가지 않는다(루비: #main-content 안에 #prenext-posts) */
+  .post-main {
+    min-width: 0;
   }
 
   /* 목차 접기 — 버튼 토글로 글 카드 전폭 */
