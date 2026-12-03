@@ -20,7 +20,7 @@ export const PROFILE = {
   ],
 
   // 학력
-  education: [{ year: '2024.03', text: '대림대학교 융합전자통신과 졸업(학사)' }],
+  education: [{ year: '2024.03', text: '대림대학교 융합전자통신과 졸업(전문학사)' }],
 
   // 프로젝트(연구) 실적
   projects: [
